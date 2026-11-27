@@ -2,6 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { ParentLiteracyGuide } from '@/components/parent/ParentLiteracyGuide';
 
 export default function ParentPortalPage() {
   const children = [
@@ -12,6 +13,9 @@ export default function ParentPortalPage() {
       status: 'On Track',
       literacyGrowth: 78,
       lastUpdate: 'Today',
+      phonics: 82,
+      fluency: 71,
+      comprehension: 76,
     },
     {
       name: 'Sophia Kim',
@@ -20,6 +24,9 @@ export default function ParentPortalPage() {
       status: 'Making Progress',
       literacyGrowth: 65,
       lastUpdate: 'Yesterday',
+      phonics: 64,
+      fluency: 72,
+      comprehension: 75,
     },
   ];
 
@@ -67,15 +74,15 @@ export default function ParentPortalPage() {
                     <div className="space-y-2 text-sm">
                       <div className="flex justify-between">
                         <span>Phonics</span>
-                        <span className="font-medium">82%</span>
+                        <span className="font-medium">{child.phonics}%</span>
                       </div>
                       <div className="flex justify-between">
                         <span>Fluency</span>
-                        <span className="font-medium">71%</span>
+                        <span className="font-medium">{child.fluency}%</span>
                       </div>
                       <div className="flex justify-between">
                         <span>Comprehension</span>
-                        <span className="font-medium">76%</span>
+                        <span className="font-medium">{child.comprehension}%</span>
                       </div>
                     </div>
                   </div>
@@ -92,6 +99,11 @@ export default function ParentPortalPage() {
               </CardContent>
             </Card>
           ))}
+        </div>
+
+        {/* Parent Literacy Guide */}
+        <div className="mt-8">
+          <ParentLiteracyGuide childrenData={children} />
         </div>
 
         <p className="text-xs text-white/40 mt-8 text-center">
