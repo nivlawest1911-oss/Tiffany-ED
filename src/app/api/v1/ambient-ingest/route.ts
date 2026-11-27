@@ -1,18 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { generateObject } from 'ai';
 import { getGoogleAIKey, googleProvider, AI_MODELS } from '@/lib/ai-config';
 import { AmbientMeetingSummarySchema } from '@/lib/ai/signatures';
 import { assertHumanRequest } from '@/lib/security/ironshield-gate';
 import { recordLlmUsage } from '@/lib/ai/token-meter';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-
-const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
 export const runtime = 'nodejs';
 export const maxDuration = 60; // 60s max for audio fetch + multimodal processing
+
+/** Request-time only. Module-scope createClient crashes `next build` page-data collection when the URL is unset. */
+function getSupabase(): SupabaseClient | null {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseServiceKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !supabaseServiceKey) return null;
+  return createClient(supabaseUrl, supabaseServiceKey);
+}
 
 export async function POST(req: NextRequest) {
   const startTime = Date.now();
@@ -61,7 +65,7 @@ export async function POST(req: NextRequest) {
       });
       structuredLog = result.object;
       tokensConsumed = result.usage?.totalTokens || 0;
-    } 
+    }
     // PATH 2: Base64 Audio Data URI provided
     else if (typeof audioUrl === 'string' && audioUrl.startsWith('data:audio/')) {
       const match = audioUrl.match(/^data:([^;]+);base64,(.+)$/);
@@ -123,7 +127,7 @@ export async function POST(req: NextRequest) {
       });
       structuredLog = result.object;
       tokensConsumed = result.usage?.totalTokens || 0;
-    } 
+    }
     // Fallback: If audioUrl is plain text content
     else {
       const result = await generateObject({
@@ -151,6 +155,16 @@ export async function POST(req: NextRequest) {
       metadata: { deviceId: deviceId || 'plaud-notepin-default' }
     });
 
+    const supabase = getSupabase();
+    if (!supabase) {
+      console.error('[AMBIENT_INGEST_ERROR] Supabase URL or key is not configured.');
+      return NextResponse.json({
+        success: true,
+        warning: 'Log persistence skipped: Supabase is not configured.',
+        result: structuredLog
+      }, { status: 200 });
+    }
+
     // Persist structured execution log to Supabase
     const { data, error } = await supabase
       .from('agent_execution_logs')
@@ -172,10 +186,10 @@ export async function POST(req: NextRequest) {
     if (error) {
       console.error('[AMBIENT_INGEST_ERROR] Supabase log insert failed:', error);
       // Return structured log even if log persistence had a DB error, but report DB warning
-      return NextResponse.json({ 
-        success: true, 
-        warning: 'Log persistence failed: ' + error.message, 
-        result: structuredLog 
+      return NextResponse.json({
+        success: true,
+        warning: 'Log persistence failed: ' + error.message,
+        result: structuredLog
       }, { status: 200 });
     }
 
