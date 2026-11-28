@@ -1,0 +1,174 @@
+name: Parent Portal CI Gate
+
+on:
+  pull_request:
+    branches: [main, staging, feat/*]
+  push:
+    branches: [main, feat/parent-literacy-guide]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  detect-changes:
+    name: Detect Parent Portal Changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      should_run: ${{ steps.filter.outputs.should_run }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Path Filter Check
+        id: filter
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "Non-PR event (${{ github.event_name }}), running suite unconditionally."
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "Evaluating diff against base: ${{ github.base_ref }}..."
+          CHANGED_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
+          echo "Changed files:"
+          echo "$CHANGED_FILES"
+
+          PATTERN="^(src/app/parent-portal|src/components/parent|src/lib/schemas/parent-literacy|src/lib/dal/parent-literacy|src/lib/parent-intel|vitest\.config\.ts|\.github/workflows/parent-portal-ci\.yml|package\.json|package-lock\.json)"
+
+          if echo "$CHANGED_FILES" | grep -qE "$PATTERN"; then
+            echo "Relevant changes detected in Parent Portal domain."
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No relevant Parent Portal changes detected. Skipping expensive matrix."
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  boundary-checks:
+    name: Static Security & Invariant Boundary Verification
+    needs: detect-changes
+    if: needs.detect-changes.outputs.should_run == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Audit Client Zero-Persistence & Invariant Violations
+        run: |
+          echo "Scanning client components in src/components/parent/ for prohibited storage & network primitives..."
+          
+          # Forbid localStorage, sessionStorage, indexedDB, document.cookie, raw fetch, and axios
+          PROHIBITED_TERMS='(localStorage|sessionStorage|indexedDB|document\.cookie|axios|\bfetch\()'
+          
+          TARGET_FILES="src/components/parent/ParentIntelHub.tsx src/components/parent/PostsecondaryFinanceCalculator.tsx src/components/parent/ParentLiteracyGuide.tsx src/components/parent/readiness-heuristic.ts"
+          
+          VIOLATIONS=$(grep -En "$PROHIBITED_TERMS" $TARGET_FILES || true)
+          
+          if [ -n "$VIOLATIONS" ]; then
+            echo "❌ SECURITY / PRIVACY VIOLATION: Prohibited storage or outbound network call detected in client components:"
+            echo "$VIOLATIONS"
+            echo "Client components must remain purely ephemeral and render through Server DAL / props."
+            exit 1
+          fi
+          
+          echo "✅ Boundary verification passed: zero client-side persistence or untracked egress in parent components."
+
+  type-check:
+    name: TypeScript Static Typecheck
+    needs: detect-changes
+    if: needs.detect-changes.outputs.should_run == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci --prefer-offline --no-audit
+
+      - name: Run Production Typecheck
+        run: npx tsc --noEmit
+
+      - name: Run Test Suite Typecheck
+        run: npx tsc -p tsconfig.test.json --noEmit
+
+  invariant-tests:
+    name: Vitest Formal Invariant Test Suite
+    needs: detect-changes
+    if: needs.detect-changes.outputs.should_run == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci --prefer-offline --no-audit
+
+      - name: Run Vitest Invariant Suite
+        run: |
+          npx vitest run \
+            src/lib/schemas/__tests__/parent-literacy.test.ts \
+            src/lib/dal/__tests__/parent-literacy.test.ts \
+            src/components/parent/__tests__/readiness-heuristic.test.ts \
+            src/lib/parent-intel/__tests__/intent-router.test.ts \
+            src/lib/parent-intel/__tests__/postsecondary-finance.test.ts \
+            src/lib/parent-intel/__tests__/knowledge-corpus.test.ts
+
+  parent-portal-gate:
+    name: Parent Portal Status Check Gate
+    needs: [detect-changes, boundary-checks, type-check, invariant-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Evaluate Required Status Gate
+        run: |
+          SHOULD_RUN="${{ needs.detect-changes.outputs.should_run }}"
+          BOUNDARY_STATUS="${{ needs.boundary-checks.result }}"
+          TYPE_STATUS="${{ needs.type-check.result }}"
+          TEST_STATUS="${{ needs.invariant-tests.result }}"
+
+          echo "Gate Evaluation:"
+          echo "  should_run: $SHOULD_RUN"
+          echo "  boundary-checks: $BOUNDARY_STATUS"
+          echo "  type-check: $TYPE_STATUS"
+          echo "  invariant-tests: $TEST_STATUS"
+
+          if [ "$SHOULD_RUN" = "false" ]; then
+            echo "✅ PR did not modify Parent Portal paths. Gate passes cleanly."
+            exit 0
+          fi
+
+          if [ "$BOUNDARY_STATUS" = "success" ] && [ "$TYPE_STATUS" = "success" ] && [ "$TEST_STATUS" = "success" ]; then
+            echo "✅ All Parent Portal CI checks succeeded."
+            exit 0
+          else
+            echo "❌ One or more required Parent Portal jobs failed or were cancelled."
+            exit 1
+          fi

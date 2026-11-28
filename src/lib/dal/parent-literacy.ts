@@ -158,3 +158,5 @@ export const getParentLiteracyStudents = cache(
     return sanitizedDtos;
   }
 );
+
+export const resolveParentLiteracyStudents = getParentLiteracyStudents;

@@ -1,0 +1,68 @@
+name: Parent Portal Preview A11y & E2E Gate
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      preview_url:
+        description: 'Vercel Deployment Preview URL to audit'
+        required: true
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.deployment_status.target_url || github.event.inputs.preview_url || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  audit-preview-a11y:
+    name: WCAG 2.1 AA & Touch-Target Preview Audit
+    # Run on successful deployment or manual dispatch
+    if: |
+      (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success') ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci --prefer-offline --no-audit
+
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Resolve Target URL
+        id: resolve-url
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            TARGET_URL="${{ github.event.inputs.preview_url }}"
+          else
+            TARGET_URL="${{ github.event.deployment_status.target_url }}"
+          fi
+
+          echo "Target deployment URL: $TARGET_URL"
+          echo "target_url=$TARGET_URL" >> "$GITHUB_OUTPUT"
+
+      - name: Run Playwright WCAG 2.1 AA & Interaction Suite
+        env:
+          PLAYWRIGHT_TEST_BASE_URL: ${{ steps.resolve-url.outputs.target_url }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          npx playwright test e2e/parent-literacy-a11y.spec.ts
+
+      - name: Upload Test Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-a11y-report
+          path: playwright-report/
+          retention-days: 14
