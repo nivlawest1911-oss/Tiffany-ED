@@ -42,7 +42,7 @@ jobs:
           echo "Changed files:"
           echo "$CHANGED_FILES"
 
-          PATTERN="^(src/app/parent-portal|src/components/parent|src/lib/schemas/parent-literacy|src/lib/dal/parent-literacy|src/lib/parent-intel|vitest\.config\.ts|\.github/workflows/parent-portal-ci\.yml|package\.json|package-lock\.json)"
+          PATTERN="^(src/app/parent-portal|src/components/parent|src/lib/schemas/parent-literacy|src/lib/dal/parent-literacy|src/lib/parent-intel|src/lib/auth/guardian-session|vitest\.config\.ts|\.github/workflows/parent-portal-ci\.yml|package\.json|package-lock\.json)"
 
           if echo "$CHANGED_FILES" | grep -qE "$PATTERN"; then
             echo "Relevant changes detected in Parent Portal domain."
@@ -137,7 +137,8 @@ jobs:
             src/components/parent/__tests__/readiness-heuristic.test.ts \
             src/lib/parent-intel/__tests__/intent-router.test.ts \
             src/lib/parent-intel/__tests__/postsecondary-finance.test.ts \
-            src/lib/parent-intel/__tests__/knowledge-corpus.test.ts
+            src/lib/parent-intel/__tests__/knowledge-corpus.test.ts \
+            src/lib/auth/__tests__/guardian-session.test.ts
 
   parent-portal-gate:
     name: Parent Portal Status Check Gate

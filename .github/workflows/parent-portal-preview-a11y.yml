@@ -19,6 +19,7 @@ permissions:
 jobs:
   audit-preview-a11y:
     name: WCAG 2.1 AA & Touch-Target Preview Audit
+    environment: preview
     # Run on successful deployment or manual dispatch
     if: |
       (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success') ||
@@ -52,17 +53,23 @@ jobs:
           echo "Target deployment URL: $TARGET_URL"
           echo "target_url=$TARGET_URL" >> "$GITHUB_OUTPUT"
 
-      - name: Run Playwright WCAG 2.1 AA & Interaction Suite
+      - name: Run Fail-Closed Security & Authenticated WCAG 2.1 AA Preview Audits
         env:
-          PLAYWRIGHT_TEST_BASE_URL: ${{ steps.resolve-url.outputs.target_url }}
+          PLAYWRIGHT_BASE_URL: ${{ steps.resolve-url.outputs.target_url }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-        run: |
-          npx playwright test e2e/parent-literacy-a11y.spec.ts
+          E2E_GUARDIAN_EMAIL: ${{ secrets.E2E_GUARDIAN_EMAIL }}
+          E2E_GUARDIAN_PASSWORD: ${{ secrets.E2E_GUARDIAN_PASSWORD }}
+          E2E_GUARDIAN_TOTP_SECRET: ${{ secrets.E2E_GUARDIAN_TOTP_SECRET }}
+        run: npx playwright test
 
-      - name: Upload Test Report
+      - name: Purge ephemeral auth storageState prior to artifact handling
         if: always()
+        run: rm -rf playwright/.auth
+
+      - name: Upload Playwright accessibility report on failure
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-a11y-report
+          name: parent-portal-a11y-report-${{ github.run_id }}
           path: playwright-report/
           retention-days: 14

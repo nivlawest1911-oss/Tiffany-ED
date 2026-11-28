@@ -1,46 +1,51 @@
+import { redirect } from 'next/navigation';
 import ParentIntelHub from '@/components/parent/ParentIntelHub';
-import {
-  getParentLiteracyStudents,
-  type GuardianSession,
-} from '@/lib/dal/parent-literacy';
+import { evaluateGuardianSession } from '@/lib/auth/guardian-session';
+import { getParentLiteracyStudents } from '@/lib/dal/parent-literacy';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-async function resolveGuardianSession(): Promise<GuardianSession | null> {
-  // Fail-closed production guard: prevents demo fixture from executing on live production
-  // until Better Auth server session verification is wired in the follow-up auth PR.
-  if (process.env.VERCEL_ENV === 'production') {
-    return null;
+export default async function ParentPortalPage() {
+  const resolution = await evaluateGuardianSession({
+    requireMfa: true,
+  });
+
+  if (resolution.status === 'UNAUTHENTICATED') {
+    redirect('/sign-in?callbackUrl=%2Fparent-portal');
   }
 
-  // TODO(auth): Replace preview/local fixture with Better Auth server session resolver
-  // (e.g., auth.api.getSession({ headers: await headers() })) mapping verified guardianId + districtId.
-  return {
-    guardianId: 'guardian_demo_001',
-    districtId: 'district_mobile_al',
-    sessionId: 'sess_ephemeral_20261127',
-    mfaVerified: true,
-  };
-}
+  if (resolution.status === 'MFA_REQUIRED') {
+    const target =
+      resolution.reason === 'MFA_NOT_ENROLLED'
+        ? '/settings/security/mfa-setup?callbackUrl=%2Fparent-portal'
+        : '/sign-in/mfa?callbackUrl=%2Fparent-portal&reason=ferpa_step_up';
+    redirect(target);
+  }
 
-export default async function ParentPortalPage() {
-  const session = await resolveGuardianSession();
-
-  if (!session) {
+  if (resolution.status === 'FORBIDDEN') {
     return (
-      <main className="mx-auto max-w-5xl px-4 py-8">
-        <div className="rounded-xl border border-white/10 bg-white/[0.03] p-8 text-center text-white/80">
-          <h2 className="text-xl font-semibold mb-2">Guardian Authentication Required</h2>
-          <p className="text-sm text-white/60">
-            Please sign in through your verified school district account to access student intelligence.
+      <main className="mx-auto max-w-2xl px-4 py-12">
+        <section
+          role="alert"
+          aria-label="Parent Portal Access Restricted"
+          className="space-y-3 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-950"
+        >
+          <h1 className="text-xl font-semibold">
+            Guardian Account Verification Required
+          </h1>
+          <p className="text-sm leading-relaxed">
+            This portal is restricted to verified parents and legal guardians
+            linked to an active school district account. Please contact your
+            school’s front office or district family support desk if you believe
+            you should have access.
           </p>
-        </div>
+        </section>
       </main>
     );
   }
 
-  const students = await getParentLiteracyStudents(session);
+  const students = await getParentLiteracyStudents(resolution.session);
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
