@@ -1,248 +1,31 @@
 'use client';
-
 import React from 'react';
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import InteractiveDemo from '@/components/landing/InteractiveDemo';
-import { 
-  ShieldCheck, 
-  BookOpen, 
-  Zap, 
-  CheckCircle2, 
-  BarChart3, 
-  Clock, 
-  GraduationCap,
-  Layers,
-  Lock,
-  ArrowRight,
-  Cpu,
-  FileCode,
-  Award
-} from 'lucide-react';
-
+import { ArrowRight, BarChart3, BookOpen, CheckCircle2, GraduationCap, ShieldCheck } from 'lucide-react';
+const primaryCta = 'inline-flex items-center gap-2 rounded-md bg-blue-600 px-5 py-3 font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2';
+const secondaryCta = 'inline-flex items-center gap-2 rounded-md border border-slate-300 px-5 py-3 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2';
+const features = [
+  { icon: BookOpen, title: 'Lesson and curriculum support', text: 'Draft, adapt, and organize instructional materials with educator review at every step.' },
+  { icon: BarChart3, title: 'Insights for school teams', text: 'Bring classroom and school information together so teams can spot patterns and decide next steps.' },
+  { icon: GraduationCap, title: 'Built for K-12 workflows', text: 'Tools shaped around teachers, school leaders, and district staff rather than generic office work.' },
+  { icon: ShieldCheck, title: 'Privacy-conscious by design', text: 'Designed with student-privacy requirements in mind. Confirm current compliance status and contract terms with us before sharing student data.' },
+];
 export default function LandingPage() {
   const { user, isLoading } = useAuth();
-
-  return (
-    <div className="min-h-screen bg-[#030712] text-zinc-100 flex flex-col font-sans selection:bg-amber-400/30 selection:text-amber-200">
-      {/* Top Glassmorphic Navigation Bar */}
-      <Navbar />
-
-      <main className="flex-grow">
-        {/* Hero Section */}
-        <section className="relative pt-12 md:pt-20 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden">
-          {/* Ambient Background Radial Glows */}
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-amber-500/10 rounded-full blur-[140px] pointer-events-none" />
-
-          <div className="flex flex-col items-center justify-center text-center relative z-10">
-            {/* Top Badge */}
-            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/30 mb-8 backdrop-blur-md shadow-[0_0_20px_rgba(245,158,11,0.12)]">
-              <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-              <span className="text-[10px] font-mono font-bold tracking-[0.25em] text-amber-300 uppercase">
-                TRUSTED BY 87+ ALABAMA & SOUTHEAST SCHOOL DISTRICTS
-              </span>
-            </div>
-
-            {/* Main Headline */}
-            <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight max-w-5xl leading-[1.05] mb-6 text-transparent bg-clip-text bg-gradient-to-b from-white via-zinc-100 to-zinc-400 uppercase italic">
-              Institutional-grade AI<br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-500">
-                for K-12 education.
-              </span>
-            </h1>
-
-            {/* Sub-headline */}
-            <p className="max-w-3xl text-base sm:text-xl text-zinc-400 mb-10 leading-relaxed font-sans font-normal">
-              EdIntel Sovereign helps districts reduce teacher workload, improve literacy outcomes, 
-              and enforce real-time compliance with zero raster image dependencies and biometrically verified audit gates.
-            </p>
-
-            {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto mb-14">
-              {!isLoading && user ? (
-                <Link href="/dashboard">
-                  <Button className="w-full sm:w-auto bg-amber-400 hover:bg-amber-300 text-black font-black px-8 py-6 text-base rounded-xl shadow-[0_0_25px_rgba(245,158,11,0.3)] transition-all flex items-center justify-center gap-2 tracking-wider uppercase font-mono">
-                    <span>Go to Command Center</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Button>
-                </Link>
-              ) : (
-                <>
-                  <Link href="/register">
-                    <Button className="w-full sm:w-auto bg-amber-400 hover:bg-amber-300 text-black font-black px-8 py-6 text-base rounded-xl shadow-[0_0_25px_rgba(245,158,11,0.3)] transition-all flex items-center justify-center gap-2 tracking-wider uppercase font-mono">
-                      <span>Request District Demo</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </Button>
-                  </Link>
-                  <Link href="/login">
-                    <Button variant="outline" className="w-full sm:w-auto border-white/20 text-white hover:bg-white/10 px-8 py-6 text-base rounded-xl font-bold font-mono uppercase tracking-wider">
-                      Sign In
-                    </Button>
-                  </Link>
-                </>
-              )}
-            </div>
-
-            {/* Platform Feature Badges */}
-            <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-zinc-400 font-mono">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                <span>ALCOS & Science of Reading Aligned</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                <span>FERPA & COPPA Shield</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                <span>Canvas & LTI 1.3 Ready</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Impact Numbers Bar */}
-        <section className="border-y border-white/10 bg-white/[0.015] py-10">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            <div className="p-4 border-r border-white/5 last:border-r-0">
-              <div className="text-3xl sm:text-4xl font-black text-amber-400 tracking-tight font-mono">87+</div>
-              <div className="text-[10px] uppercase tracking-[0.2em] text-zinc-500 mt-1 font-mono">School Districts</div>
-            </div>
-            <div className="p-4 border-r border-white/5 last:border-r-0">
-              <div className="text-3xl sm:text-4xl font-black text-amber-400 tracking-tight font-mono">5.8 hrs</div>
-              <div className="text-[10px] uppercase tracking-[0.2em] text-zinc-500 mt-1 font-mono">Saved Weekly Per Educator</div>
-            </div>
-            <div className="p-4 border-r border-white/5 last:border-r-0">
-              <div className="text-3xl sm:text-4xl font-black text-amber-400 tracking-tight font-mono">100k+</div>
-              <div className="text-[10px] uppercase tracking-[0.2em] text-zinc-500 mt-1 font-mono">Scaffolds Generated</div>
-            </div>
-            <div className="p-4">
-              <div className="text-3xl sm:text-4xl font-black text-amber-400 tracking-tight font-mono">100%</div>
-              <div className="text-[10px] uppercase tracking-[0.2em] text-zinc-500 mt-1 font-mono">FERPA / AL SB 63 Audited</div>
-            </div>
-          </div>
-        </section>
-
-        {/* Live Interactive Engine Demo */}
-        <section id="demo" className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-          <InteractiveDemo />
-        </section>
-
-        {/* Comprehensive Feature Grid */}
-        <section id="features" className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-white/10">
-          <div className="text-center max-w-3xl mx-auto mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/10 text-amber-400 text-[10px] font-mono font-bold tracking-[0.25em] mb-3 border border-amber-400/20">
-              BUILT FOR EDUCATOR EXCELLENCE
-            </div>
-            <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white uppercase italic">
-              Why K-12 Districts Choose EdIntel
-            </h2>
-            <p className="text-zinc-400 text-sm sm:text-base mt-3 font-sans">
-              Architected specifically to resolve teacher burnout, fulfill state mandates, and pass stringent IT security audits.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-6">
-            {/* Card 1 */}
-            <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 hover:border-amber-400/40 transition-all group">
-              <div className="w-10 h-10 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
-                <BookOpen className="w-5 h-5 text-amber-400" />
-              </div>
-              <h3 className="text-lg font-bold text-white mb-2 uppercase tracking-wide">Traceable AI Engine</h3>
-              <p className="text-zinc-400 text-xs leading-relaxed">
-                Every lesson scaffold, grading draft, and rubric feedback is logged with exact ALCOS standards and Science of Reading alignment.
-              </p>
-            </div>
-
-            {/* Card 2 */}
-            <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 hover:border-amber-400/40 transition-all group">
-              <div className="w-10 h-10 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
-                <Clock className="w-5 h-5 text-amber-400" />
-              </div>
-              <h3 className="text-lg font-bold text-white mb-2 uppercase tracking-wide">Workload Reduction</h3>
-              <p className="text-zinc-400 text-xs leading-relaxed">
-                Teachers save 5–8 hours per week on grading and planning through our automated AI Multiplier workflow.
-              </p>
-            </div>
-
-            {/* Card 3 */}
-            <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 hover:border-amber-400/40 transition-all group">
-              <div className="w-10 h-10 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
-                <Layers className="w-5 h-5 text-amber-400" />
-              </div>
-              <h3 className="text-lg font-bold text-white mb-2 uppercase tracking-wide">Seamless LTI 1.3</h3>
-              <p className="text-zinc-400 text-xs leading-relaxed">
-                Works inside Canvas, Clever, and Google Classroom via LTI 1.3 with Deep Linking and real-time grade passback.
-              </p>
-            </div>
-
-            {/* Card 4 */}
-            <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 hover:border-amber-400/40 transition-all group">
-              <div className="w-10 h-10 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
-                <Lock className="w-5 h-5 text-amber-400" />
-              </div>
-              <h3 className="text-lg font-bold text-white mb-2 uppercase tracking-wide">FERPA & COPPA Shield</h3>
-              <p className="text-zinc-400 text-xs leading-relaxed">
-                Zero data retention policy ensures student PII is never trained on or exposed to public LLMs.
-              </p>
-            </div>
-
-            {/* Card 5 */}
-            <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 hover:border-amber-400/40 transition-all group">
-              <div className="w-10 h-10 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
-                <GraduationCap className="w-5 h-5 text-amber-400" />
-              </div>
-              <h3 className="text-lg font-bold text-white mb-2 uppercase tracking-wide">Multi-Tier Scaffolding</h3>
-              <p className="text-zinc-400 text-xs leading-relaxed">
-                Differentiate instruction instantly for Tier 1, 2, and 3 learners with decodable text generators and IEP accommodations.
-              </p>
-            </div>
-
-            {/* Card 6 */}
-            <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 hover:border-amber-400/40 transition-all group">
-              <div className="w-10 h-10 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
-                <BarChart3 className="w-5 h-5 text-amber-400" />
-              </div>
-              <h3 className="text-lg font-bold text-white mb-2 uppercase tracking-wide">District Intelligence</h3>
-              <p className="text-zinc-400 text-xs leading-relaxed">
-                Superintendents and curriculum directors gain real-time visibility into instructional alignment across all schools.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Final CTA Banner */}
-        <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-          <div className="rounded-3xl bg-gradient-to-r from-[#050814] via-[#0d1326] to-[#050814] border border-amber-400/30 p-10 text-center relative overflow-hidden shadow-[0_0_50px_rgba(245,158,11,0.12)]">
-            <div className="max-w-3xl mx-auto relative z-10">
-              <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white mb-4 uppercase italic">
-                Ready to give teachers time back?
-              </h2>
-              <p className="text-zinc-400 text-sm sm:text-base mb-8 font-sans">
-                Join forward-thinking school districts using EdIntel Sovereign to elevate instruction and streamline administration.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center font-mono">
-                <Link href="/register">
-                  <Button className="bg-amber-400 hover:bg-amber-300 text-black font-black px-10 py-6 text-sm rounded-xl uppercase tracking-wider">
-                    Request a Demo
-                  </Button>
-                </Link>
-                <Link href="/dashboard">
-                  <Button variant="outline" className="border-white/20 text-white hover:bg-white/10 px-10 py-6 text-sm rounded-xl font-bold uppercase tracking-wider">
-                    Explore Platform
-                  </Button>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      {/* Footer Component */}
-      <Footer />
-    </div>
-  );
+  return (<div className="min-h-screen bg-white text-slate-950"><Navbar /><main>
+    <section className="mx-auto max-w-6xl px-6 py-20 text-center">
+      <p className="font-medium uppercase tracking-wide text-blue-700">EdIntel for schools and districts</p>
+      <h1 className="mt-4 text-5xl font-bold">AI support for K-12 teaching and leadership</h1>
+      <p className="mx-auto mt-6 max-w-3xl text-lg text-slate-700">EdIntel helps educators plan, communicate, and make sense of school information, with people in control of final decisions. Results vary by school and implementation, so we would rather show you the product than promise a specific number of hours saved.</p>
+      <div className="mt-8 flex flex-wrap justify-center gap-4"><Link href="/request-demo" className={primaryCta}>Request a demo <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>{isLoading ? null : user ? <Link href="/dashboard" className={secondaryCta}>Go to your dashboard</Link> : <Link href="/login" className={secondaryCta}>Sign in</Link>}</div>
+      <ul className="mx-auto mt-10 flex max-w-3xl flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-slate-700"><li className="flex items-center gap-2"><CheckCircle2 aria-hidden="true" className="h-4 w-4" /> Educator review built in</li><li className="flex items-center gap-2"><CheckCircle2 aria-hidden="true" className="h-4 w-4" /> Demo requests are separate from account registration</li><li className="flex items-center gap-2"><CheckCircle2 aria-hidden="true" className="h-4 w-4" /> Ask us about current privacy and security documentation</li></ul>
+    </section>
+    <section aria-labelledby="features-heading" className="mx-auto max-w-6xl px-6 py-16"><h2 id="features-heading" className="text-3xl font-bold">What EdIntel helps with</h2><div className="mt-8 grid gap-6 md:grid-cols-2">{features.map(({ icon: Icon, title, text }) => (<article key={title} className="rounded-lg border border-slate-200 p-6"><Icon aria-hidden="true" className="h-6 w-6 text-blue-700" /><h3 className="mt-4 text-xl font-semibold">{title}</h3><p className="mt-2 text-slate-700">{text}</p></article>))}</div></section>
+    <section aria-labelledby="demo-heading" className="mx-auto max-w-6xl px-6 py-16"><h2 id="demo-heading" className="text-3xl font-bold">See EdIntel in action</h2><p className="mt-3 max-w-3xl text-slate-700">Explore the interactive preview, then request a guided demo for your school or district. Example names and data in previews are illustrative.</p><div className="mt-8"><InteractiveDemo /></div></section>
+    <section aria-labelledby="next-steps-heading" className="mx-auto max-w-6xl px-6 py-16 text-center"><h2 id="next-steps-heading" className="text-3xl font-bold">Talk with us about fit, privacy, and pricing</h2><p className="mx-auto mt-3 max-w-3xl text-slate-700">We can walk through current capabilities, implementation, and the documentation your district needs for review.</p><div className="mt-8 flex flex-wrap justify-center gap-4"><Link href="/request-demo" className={primaryCta}>Request a demo</Link><Link href="/pricing" className={secondaryCta}>View pricing</Link><Link href="/contact" className={secondaryCta}>Contact us</Link></div></section>
+  </main><Footer /></div>);
 }
